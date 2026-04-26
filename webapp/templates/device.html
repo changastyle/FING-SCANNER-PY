@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}{{ device.display_name }} · FING-PC{% endblock %}
+
+{% block content %}
+<a href="/?network={{ device.network_id }}" class="text-sm text-slate-400 hover:text-emerald-400">← Volver</a>
+
+<div class="mt-3 mb-6">
+    <h1 class="text-3xl font-bold flex items-center gap-2">
+        {% if device.is_gateway %}<span class="text-amber-400">🌐</span>{% endif %}
+        {{ device.display_name }}
+    </h1>
+    <div class="text-slate-400 mono mt-1">{{ device.last_ip }} · {{ device.mac }}</div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2">
+    <!-- Info principal -->
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-4">
+        <h2 class="text-lg font-semibold mb-3">Informacion</h2>
+        <dl class="text-sm space-y-1.5">
+            <div class="flex justify-between"><dt class="text-slate-400">Tipo inferido</dt>
+                <dd class="font-medium">{{ device.inferred_type }} ({{ device.inferred_score }}pts)</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Vendor</dt>
+                <dd>{{ device.vendor or '—' }}</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Modelo</dt>
+                <dd>{{ device.model or '—' }}</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">OS</dt>
+                <dd>{{ device.os or '—' }}</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Hostname</dt>
+                <dd class="mono text-xs">{{ device.last_hostname or '—' }}</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Red</dt>
+                <dd class="mono text-xs">{{ device.cidr }}</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Visto</dt>
+                <dd>{{ device.times_seen }} veces</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Ultimo</dt>
+                <dd class="text-xs">{{ device.last_seen|fmt_time }}</dd></div>
+            <div class="flex justify-between"><dt class="text-slate-400">Primero</dt>
+                <dd class="text-xs">{{ device.first_seen|fmt_time }}</dd></div>
+        </dl>
+
+        {% if device.classify_reasons %}
+        <details class="mt-4">
+            <summary class="text-xs text-slate-400 cursor-pointer hover:text-emerald-400">Por que se clasifico asi ({{ device.classify_reasons|length }} reglas)</summary>
+            <ul class="mt-2 text-xs text-slate-400 space-y-0.5">
+                {% for r in device.classify_reasons %}<li class="mono">{{ r }}</li>{% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+    </div>
+
+    <!-- Editar nombre + notas -->
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-4">
+        <h2 class="text-lg font-semibold mb-3">Personalizar</h2>
+        <form method="post" action="/api/device/{{ device.id }}/name" class="mb-4">
+            <label class="text-sm text-slate-400 block mb-1">Nombre custom</label>
+            <div class="flex gap-2">
+                <input type="text" name="name" value="{{ device.custom_name or '' }}"
+                       placeholder="ej: Router Movistar"
+                       class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-sm">
+                <button class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded text-sm">Guardar</button>
+            </div>
+        </form>
+
+        <form method="post" action="/api/device/{{ device.id }}/notes">
+            <label class="text-sm text-slate-400 block mb-1">Notas</label>
+            <textarea name="notes" rows="4"
+                      placeholder="Notas, MAC del dispositivo, ubicacion..."
+                      class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm">{{ device.notes or '' }}</textarea>
+            <button class="mt-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded text-sm">Guardar notas</button>
+        </form>
+    </div>
+</div>
+
+<!-- Pruebas exhaustivas -->
+<div class="mt-4 bg-slate-800 border border-slate-700 rounded-lg p-4">
+    <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold">Pruebas exhaustivas</h2>
+        <form method="post" action="/api/device/{{ device.id }}/exhaustive">
+            <button class="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm font-medium">
+                ▶ Ejecutar pruebas
+            </button>
+        </form>
+    </div>
+    <p class="text-xs text-slate-400 mb-3">
+        Corre UDP scan (NetBIOS, SNMP, mDNS, SSDP, WSD), variantes ICMP, ARP scrutiny,
+        TCP full scan (~1100 puertos) y nmap -A si esta instalado. Tarda 1-3 min.
+    </p>
+
+    {% if task %}
+    <div class="bg-slate-900 border border-slate-700 rounded p-3 mt-3">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm">
+                Estado:
+                {% if task.status == 'running' %}<span class="text-amber-400">⏳ Ejecutando...</span>
+                {% elif task.status == 'done' %}<span class="text-emerald-400">✓ Completado</span>
+                {% elif task.status == 'error' %}<span class="text-red-400">✗ Error</span>
+                {% endif %}
+            </span>
+            {% if task.status == 'running' %}
+            <button onclick="location.reload()" class="text-xs text-slate-400 hover:text-emerald-400">↻ refrescar</button>
+            {% endif %}
+        </div>
+
+        {% if task.status == 'running' %}
+        <script>setTimeout(() => location.reload(), 5000);</script>
+        {% endif %}
+
+        {% if task.status == 'error' %}
+        <pre class="text-red-300 text-xs mono whitespace-pre-wrap">{{ task.error }}</pre>
+        {% endif %}
+
+        {% if task.status == 'done' and task.result %}
+        {% set r = task.result %}
+        <div class="text-xs text-slate-400 mb-3">Duracion: {{ r.duration }}s</div>
+
+        <div class="grid gap-3 md:grid-cols-2">
+            <!-- UDP -->
+            <div>
+                <h3 class="font-semibold mb-1 text-sm">UDP scan</h3>
+                <ul class="text-xs space-y-0.5 mono">
+                    {% for port, info in r.udp_scan.items() %}
+                    <li class="{% if info.open %}text-emerald-400{% else %}text-slate-600{% endif %}">
+                        {{ port }}/udp ({{ info.service }}):
+                        {% if info.open %}OPEN ({{ info.response_bytes }}b){% else %}—{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- ICMP -->
+            <div>
+                <h3 class="font-semibold mb-1 text-sm">ICMP / Ping</h3>
+                <ul class="text-xs space-y-0.5 mono">
+                    <li>Echo: {{ '✓' if r.icmp_variants.echo else '✗' }}</li>
+                    <li>TTL: {{ r.icmp_variants.ttl or '—' }}</li>
+                    <li>RTT: {{ r.icmp_variants.rtt_ms or '—' }} ms</li>
+                    <li>OS guess: {{ r.icmp_variants.os_guess or '—' }}</li>
+                </ul>
+            </div>
+
+            <!-- ARP -->
+            <div>
+                <h3 class="font-semibold mb-1 text-sm">ARP</h3>
+                <div class="text-xs mono">MAC: {{ r.arp.mac or '—' }}</div>
+                {% for line in r.arp.raw_lines %}
+                <div class="text-xs text-slate-500 mono truncate">{{ line }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- TCP -->
+            <div>
+                <h3 class="font-semibold mb-1 text-sm">TCP open ports ({{ r.tcp_full|length }})</h3>
+                <div class="text-xs mono text-emerald-400">
+                    {% if r.tcp_full %}{{ r.tcp_full|join(', ') }}{% else %}— ninguno{% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if r.nmap and r.nmap.output %}
+        <details class="mt-4">
+            <summary class="text-sm cursor-pointer hover:text-emerald-400">Nmap output</summary>
+            <pre class="text-xs mono whitespace-pre-wrap mt-2 text-slate-400 max-h-96 overflow-y-auto">{{ r.nmap.output }}</pre>
+        </details>
+        {% endif %}
+
+        {% if r.errors %}
+        <details class="mt-3">
+            <summary class="text-xs text-red-400 cursor-pointer">Errores ({{ r.errors|length }})</summary>
+            <ul class="text-xs text-red-300 mono mt-1">
+                {% for e in r.errors %}<li>{{ e }}</li>{% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Historial -->
+{% if history %}
+<div class="mt-4 bg-slate-800 border border-slate-700 rounded-lg p-4">
+    <h2 class="text-lg font-semibold mb-3">Historial reciente</h2>
+    <table class="w-full text-xs mono">
+        <thead class="text-slate-400">
+            <tr><th class="text-left py-1">Fecha</th><th class="text-left py-1">IP</th>
+                <th class="text-left py-1">Hostname</th><th class="text-left py-1">Puertos</th></tr>
+        </thead>
+        <tbody>
+            {% for h in history %}
+            <tr class="border-t border-slate-700">
+                <td class="py-1">{{ h.seen_at|fmt_time }}</td>
+                <td class="py-1">{{ h.ip }}</td>
+                <td class="py-1 truncate max-w-xs">{{ h.hostname or '—' }}</td>
+                <td class="py-1 truncate max-w-xs">{{ h.open_ports }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

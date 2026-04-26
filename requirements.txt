@@ -1,0 +1,23 @@
+# FING-PC Network Scanner - Dependencies
+# Python 3.8+
+
+# mDNS/Bonjour support (Apple devices, printers, etc.)
+zeroconf>=0.148.0
+
+# UPnP support (routers, IoT devices)
+upnpclient>=0.4.1
+
+# SNMP support (switches, routers, printers)
+pysnmp>=6.1.0
+
+# MAC vendor lookup (optional, online lookup)
+mac-vendor-lookup>=0.1.1
+
+# Webapp UI (Flask)
+flask>=3.0.0
+
+# Optional: nmap (system package, not pip)
+# Install separately:
+# Windows: choco install nmap
+# Linux: sudo apt install nmap
+# macOS: brew install nmap

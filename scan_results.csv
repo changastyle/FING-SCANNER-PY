@@ -1,0 +1,15 @@
+IP,MAC,Hostname,Vendor,DeviceType,OpenPorts
+192.168.18.1,48-12-8f-86-62-02,Router,Hangzhou Hikvision,Router/Gateway,53,80
+192.168.18.44,00-23-c1-5f-0a-1f,Unknown,Lenovo,Linux Server,
+192.168.18.49,38-fc-98-73-30-d9,LUANA,Huawei,Windows PC,80,135,139,443,445
+192.168.18.60,5c-d8-9e-65-50-30,mediarouter.home,Hon Hai/Foxconn,Router/Gateway,80,443
+192.168.18.64,96-b4-7a-ca-bc-d1,Unknown,Random MAC (Privacy),Mobile (iOS/Android),
+192.168.18.95,d0-3b-f4-03-54-90,Unknown,ASRock,IP Camera/NVR,80,554,8000,49152
+192.168.18.121,04-56-e5-67-de-5f,Unknown,Intel Corporate,Linux Server,22
+192.168.18.127,4a-df-48-80-2d-7a,Unknown,Random MAC (Privacy),Mobile (iOS/Android),
+192.168.18.129,b0:60:88:be:f0:79,DESKTOP-Q1BM3LS,Intel Corporate,Windows PC,80,135,139,443,445
+192.168.18.143,2c-19-5c-2c-ca-3a,Unknown,Liteon (Asus/Acer),Windows PC,
+192.168.18.144,2c-19-5c-19-53-f5,Unknown,Liteon (Asus/Acer),Windows PC,
+192.168.18.146,e8-1e-92-2d-d5-cb,mediarouter.home,Samsung,Router/Gateway,80,443
+192.168.18.150,86-5b-b2-fc-0d-d5,Unknown,Random MAC (Privacy),Mobile (iOS/Android),
+192.168.18.253,54-af-97-e1-a4-14,TL-WR940N,TP-Link,Router/Gateway,22,80,443,49152

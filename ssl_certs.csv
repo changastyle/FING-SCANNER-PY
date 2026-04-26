@@ -1,0 +1,6 @@
+ip,port,subject,issuer,common_name,san
+192.168.18.146,443,Unknown,Unknown,Unknown,[]
+192.168.18.49,443,Unknown,Unknown,Unknown,[]
+192.168.18.60,443,Unknown,Unknown,Unknown,[]
+192.168.18.129,443,Unknown,Unknown,Unknown,[]
+192.168.18.253,443,Unknown,Unknown,Unknown,[]
